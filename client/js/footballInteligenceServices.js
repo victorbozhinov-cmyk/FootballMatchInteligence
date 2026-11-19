@@ -7,7 +7,8 @@ const endpoints = {
     loadSeasons: `${BASE_URL}/seasons`,
     loadClubs: `${BASE_URL}/clubs`,
     loadMatches: `${BASE_URL}/matches`,
-    loadMatchEvents: `${BASE_URL}/analyze`
+    loadMatchEvents: `${BASE_URL}/analyze`,
+    loadMatch: `${BASE_URL}/match`
 }
 
 async function loadCompetitions() {
@@ -48,10 +49,19 @@ async function loadMatchEvents(matchId){
     return matchEvents
 }
 
+async function loadMatch(competitionId, seasonId, matchId) {
+    const match = await api.get(
+        `${endpoints.loadMatch}?competitionId=${encodeURIComponent(competitionId)}&seasonId=${encodeURIComponent(seasonId)}&matchId=${encodeURIComponent(matchId)}`
+    )
+
+    return match
+}
+
 export const footballInteligenceServices = {
     loadCompetitions,
     loadSeasons,
     loadClubs,
     loadMatches,
-    loadMatchEvents
+    loadMatchEvents,
+    loadMatch
 }

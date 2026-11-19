@@ -9,6 +9,7 @@ app.get("/api/competitions", async (req, res) => {
 
         res.json(competitions)
     } catch (error) {
+        console.error("Error loading competitions:", error)
         res.status(500).json({ error: "Failed to load competitions" })
     }
 })
@@ -69,6 +70,28 @@ app.get("/api/analyze", async (req, res)=>{
 
         const matchEvents = await statsbombService.getMatchEvents(matchId)
         res.json(matchEvents)
+    }catch(error){
+        console.error(error)
+
+        res.status(500).json({
+            error: "Failed to load match info"
+        })
+    }
+})
+
+app.get("/api/match", async (req, res)=>{
+    try{
+        const competitionId = Number(req.query.competitionId)
+        const seasonId = Number(req.query.seasonId)
+        const matchId = Number(req.query.matchId)
+
+        const match = await statsbombService.getMatch(competitionId, seasonId, matchId)
+        if (!match) {
+            return res.status(404).json({
+            error: "Match not found"
+        })
+}
+        res.json(match)
     }catch(error){
         console.error(error)
 

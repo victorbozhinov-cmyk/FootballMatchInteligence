@@ -1,0 +1,5 @@
+{
+  "plugins": ["prettier-plugin-embed"],
+  "embeddedHtmlTags": ["html", "lib.html"],
+  "embeddedLanguageFormatting": "auto"
+}

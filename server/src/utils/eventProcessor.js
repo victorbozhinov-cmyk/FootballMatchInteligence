@@ -1,8 +1,8 @@
 import xTGrid from "../data/xTGrid.json" with { type: "json" };
 
 
-function getTeamEvents(events, teamName) {
-    return events.filter(e => e.team.name === teamName);
+function getTeamEvents(events, teamId) {
+    return events.filter(e => e.team.id === teamId);
 }
 
 function getBallProgressionTeamEvents(events){

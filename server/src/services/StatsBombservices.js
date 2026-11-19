@@ -70,6 +70,24 @@ async function getMatchEvents(matchId){
     return matchEvents
 }
 
+async function getGoals(matchId) {
+    
+    const matchEvents = await getMatchEvents(matchId)
+    const goals = matchEvents.filter(e =>
+    (e.type.name === "Shot" && e.shot.outcome.name === "Goal") ||
+    e.type.name === "Own Goal Against")
+
+    return goals
+}
+
+async function getMatch(competitionId, seasonId, matchId) {
+    const matches = await getMatches(competitionId, seasonId)
+
+    const match = matches.find(m => m.match_id === Number(matchId))
+
+    return match
+}
+
 
 
 
@@ -80,5 +98,7 @@ export const statsbombService = {
     getMatches,
     getMatchEvents,
     getClubMatches,
-    getClubs
+    getClubs,
+    getGoals,
+    getMatch
 }

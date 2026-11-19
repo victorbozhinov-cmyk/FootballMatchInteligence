@@ -20,7 +20,7 @@ function groupEventIndicesByMinute(events){
 }
 
 
-function calculateMinuteMetrics(events, eventIndices, teamName) {
+function calculateMinuteMetrics(events, eventIndices, teamId) {
     const totals = {
     positiveXT: 0,
     xG: 0,
@@ -29,7 +29,7 @@ function calculateMinuteMetrics(events, eventIndices, teamName) {
 
     for (let index of eventIndices){
 
-        if(events[index].team.name !== teamName){
+        if(events[index].team.id !== teamId){
             continue
         }
 
@@ -45,7 +45,7 @@ function calculateMinuteMetrics(events, eventIndices, teamName) {
 }
 
 
-function calculateMatchMetrics(events, teamName) {
+function calculateMatchMetrics(events, teamId) {
 
     const groupedEvents = groupEventIndicesByMinute(events)
 
@@ -57,7 +57,7 @@ function calculateMatchMetrics(events, teamName) {
 
         const indices = groupedEvents[minute] || []
 
-        const metrics = calculateMinuteMetrics(events, indices, teamName)
+        const metrics = calculateMinuteMetrics(events, indices, teamId)
 
         results.push({minute, ...metrics})
     }

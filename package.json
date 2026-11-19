@@ -17,6 +17,8 @@
     "page": "^1.11.6"
   },
   "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-embed": "^0.8.2",
     "vite": "^8.3.6"
   }
 }
