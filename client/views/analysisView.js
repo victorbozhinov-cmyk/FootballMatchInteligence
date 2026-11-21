@@ -96,12 +96,27 @@ export async function showAnalysisView(ctx) {
 
         <button @click=${async ()=>{
             const momentumValues = await footballInteligenceServices.loadDivideAndConquer(competitionId, seasonId, matchId)
-            renderMomentumChart(momentumValues)}} id="start-analysis" type="button">
+            renderMomentumChart(momentumValues, homeTeamName, awayTeamName)}} id="start-analysis" type="button">
             ▶ Start Analysis
         </button>
 
         <div id="momentum-chart">
             <canvas id="momentum-canvas"></canvas>
+
+            <div class="momentum-home-label" hidden>${homeTeamName}</div>
+            <div class="momentum-away-label" hidden>${awayTeamName}</div>
+        </div>
+
+        <div id="momentum-legend" hidden>
+            <span>
+                <span id="home-legend-color">●</span>
+                    ${homeTeamName} (Home)
+            </span>
+
+            <span>
+                <span id="away-legend-color">●</span>
+                    ${awayTeamName} (Away)
+            </span>
         </div>
     ` 
 
@@ -109,9 +124,17 @@ export async function showAnalysisView(ctx) {
 }
 
 
-function renderMomentumChart(momentumValues) {
+let momentumAnimationInterval = null
+
+function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
+
+    if (momentumAnimationInterval !== null) {
+    clearInterval(momentumAnimationInterval)
+    momentumAnimationInterval = null
+    }
 
     const animatedValues = []
+    let currentMinute = 0
     
     const canvas = document.getElementById('momentum-canvas')
 
@@ -119,11 +142,38 @@ function renderMomentumChart(momentumValues) {
         return
     }
 
+
+    document.getElementById('home-legend-color').style.color = 'blue'
+    document.getElementById('away-legend-color').style.color = 'red'
+
+    document.getElementById('momentum-legend').hidden = false
+
+    const homeLabel = document.querySelector('.momentum-home-label')
+    const awayLabel = document.querySelector('.momentum-away-label')
+
+    homeLabel.hidden = false
+    awayLabel.hidden = false
+
     const existingChart = Chart.getChart(canvas)
 
     if (existingChart) {
-        existingChart.data.datasets[0].data = momentumValues
-        existingChart.update()
+        existingChart.data.labels = momentumValues.map((value, index) => index)
+        existingChart.data.datasets[0].data = animatedValues
+        existingChart.update('none')
+
+        momentumAnimationInterval = setInterval(()=>{
+        animatedValues.push(momentumValues[currentMinute])
+
+        const chart = Chart.getChart(canvas)
+        chart.update('none')
+
+        currentMinute++
+
+        if(currentMinute>=momentumValues.length){
+            clearInterval(momentumAnimationInterval)
+            momentumAnimationInterval = null
+        }
+        }, 100)
         return
     }
 
@@ -134,15 +184,98 @@ function renderMomentumChart(momentumValues) {
         labels: momentumValues.map((value, index) => index),
 
         datasets: [{
-            label: 'Match Momentum',
-            data: animatedValues
-        }]
+        label: 'Match Momentum',
+        data: animatedValues,
+
+        fill: {
+            target: 'origin',
+            above: 'rgba(0, 0, 255, 0.2)',
+            below: 'rgba(255, 0, 0, 0.2)'
+        },
+
+        borderColor: context => {
+            const chart = context.chart
+            const { ctx, chartArea, scales } = chart
+
+            if (!chartArea) {
+                return 'blue'
+            }
+
+            const zeroY = scales.y.getPixelForValue(0);
+
+            const gradient = ctx.createLinearGradient(
+                0, chartArea.top,
+                0, chartArea.bottom
+            )
+
+            const zeroPosition = Math.max(
+                0,
+                Math.min(1, (zeroY - chartArea.top) / chartArea.height)
+            )
+
+            gradient.addColorStop(0, 'blue');
+            gradient.addColorStop(zeroPosition, 'blue');
+            gradient.addColorStop(zeroPosition, 'red');
+            gradient.addColorStop(1, 'red');
+
+            return gradient;
+    },
+
+    cubicInterpolationMode: 'monotone',
+    }]
+    },
+
+    options: {
+    responsive: true,
+
+    plugins: {
+        legend: {
+            display: false
+        }
+    },
+
+    scales: {
+        x: {
+            title: {
+                display: true,
+                text: 'Minutes',
+                align: 'start',
+                color: 'black',
+                font: {
+                    size: 16,
+                    weight: 'bold'
+                }
+            },
+
+            grid: {
+                color: 'rgba(0, 0, 0, 0.1)',
+                lineWidth: 0.5
+            }
+        },
+
+        y: {
+            ticks: {
+                display: false
+            },
+
+            grid: {
+                color: context =>
+                    context.tick.value === 0
+                        ? 'black'
+                        : 'rgba(0, 0, 0, 0.1)',
+
+                lineWidth: context =>
+                    context.tick.value === 0 ? 1.5 : 0.5,
+
+                z: 1
+            }
+        }
+    }
     }
     })
 
-    let currentMinute = 0
 
-    const interval = setInterval(()=>{
+    momentumAnimationInterval = setInterval(()=>{
         animatedValues.push(momentumValues[currentMinute])
 
         const chart = Chart.getChart(canvas)
@@ -151,7 +284,8 @@ function renderMomentumChart(momentumValues) {
         currentMinute++
 
         if(currentMinute>=momentumValues.length){
-            clearInterval(interval)
+            clearInterval(momentumAnimationInterval)
+            momentumAnimationInterval = null
         }
     }, 100)
 }
