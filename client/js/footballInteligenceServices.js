@@ -8,7 +8,8 @@ const endpoints = {
     loadClubs: `${BASE_URL}/clubs`,
     loadMatches: `${BASE_URL}/matches`,
     loadMatchEvents: `${BASE_URL}/analyze`,
-    loadMatch: `${BASE_URL}/match`
+    loadMatch: `${BASE_URL}/match`,
+    loadDivideAndConquer: `${BASE_URL}/divideAndConquer`
 }
 
 async function loadCompetitions() {
@@ -57,11 +58,21 @@ async function loadMatch(competitionId, seasonId, matchId) {
     return match
 }
 
+async function loadDivideAndConquer(competitionId, seasonId, matchId) {
+
+    const result = await api.get(
+        `${endpoints.loadDivideAndConquer}?competitionId=${encodeURIComponent(competitionId)}&seasonId=${encodeURIComponent(seasonId)}&matchId=${encodeURIComponent(matchId)}`
+    )
+
+    return result
+}
+
 export const footballInteligenceServices = {
     loadCompetitions,
     loadSeasons,
     loadClubs,
     loadMatches,
     loadMatchEvents,
-    loadMatch
+    loadMatch,
+    loadDivideAndConquer
 }

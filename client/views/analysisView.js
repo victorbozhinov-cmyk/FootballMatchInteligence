@@ -1,6 +1,7 @@
 import { statsbombService } from "../../server/src/services/StatsBombservices.js";
 import { footballInteligenceServices } from "../js/footballInteligenceServices.js";
 import { lib } from "../js/lib.js";
+import Chart from 'chart.js/auto';
 
 
 
@@ -16,6 +17,8 @@ export async function showAnalysisView(ctx) {
   const awayTeamId = match.away_team.away_team_id
   const homeTeamName = match.home_team.home_team_name
   const awayTeamName = match.away_team.away_team_name
+
+  
 
   const goals = matchEvents.filter(e =>
     e.period !== 5 &&
@@ -91,16 +94,66 @@ export async function showAnalysisView(ctx) {
             <option value="tabulation">DP - Tabulation</option>
         </select>
 
-        <button id="start-analysis" type="button">
+        <button @click=${async ()=>{
+            const momentumValues = await footballInteligenceServices.loadDivideAndConquer(competitionId, seasonId, matchId)
+            renderMomentumChart(momentumValues)}} id="start-analysis" type="button">
             ▶ Start Analysis
         </button>
 
         <div id="momentum-chart">
-            <p>Select an algorithm and start the analysis.</p>
+            <canvas id="momentum-canvas"></canvas>
         </div>
     ` 
 
     lib.render(template, dynamicView)
+}
+
+
+function renderMomentumChart(momentumValues) {
+
+    const animatedValues = []
+    
+    const canvas = document.getElementById('momentum-canvas')
+
+    if(!canvas){
+        return
+    }
+
+    const existingChart = Chart.getChart(canvas)
+
+    if (existingChart) {
+        existingChart.data.datasets[0].data = momentumValues
+        existingChart.update()
+        return
+    }
+
+    const chart = new Chart(canvas, {
+    type: 'line',
+
+    data: {
+        labels: momentumValues.map((value, index) => index),
+
+        datasets: [{
+            label: 'Match Momentum',
+            data: animatedValues
+        }]
+    }
+    })
+
+    let currentMinute = 0
+
+    const interval = setInterval(()=>{
+        animatedValues.push(momentumValues[currentMinute])
+
+        const chart = Chart.getChart(canvas)
+        chart.update('none')
+
+        currentMinute++
+
+        if(currentMinute>=momentumValues.length){
+            clearInterval(interval)
+        }
+    }, 100)
 }
 
 
