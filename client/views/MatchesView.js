@@ -61,7 +61,7 @@ export async function showMatchesView(ctx){
     homeView.hidden = true
 
     const template = lib.html`
-        <main>
+        <main class="matches-view">
             <button type="button" @click=${() => lib.page("/")}>
                 ← Back
             </button>
