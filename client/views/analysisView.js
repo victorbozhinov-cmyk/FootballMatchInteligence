@@ -90,12 +90,25 @@ export async function showAnalysisView(ctx) {
 
         <select id="algorithm">
             <option value="divide">Divide & Conquer</option>
-            <option value="memoization">DP - Memoization</option>
+            <option value="memorization">DP - Memoization</option>
             <option value="tabulation">DP - Tabulation</option>
         </select>
 
         <button @click=${async ()=>{
-            const momentumValues = await footballInteligenceServices.loadDivideAndConquer(competitionId, seasonId, matchId)
+            const algorithm = document.getElementById("algorithm").value
+            let momentumValues = []
+
+            if(algorithm==="divide"){
+                momentumValues = await footballInteligenceServices.loadDivideAndConquer(competitionId, seasonId, matchId)
+            }else if(algorithm==="memorization"){
+                momentumValues = await footballInteligenceServices.loadMemorization(competitionId, seasonId, matchId)
+            }
+            
+
+            if(momentumValues.length === 0){
+                return
+            }
+
             renderMomentumChart(momentumValues, homeTeamName, awayTeamName)}} id="start-analysis" type="button">
             ▶ Start Analysis
         </button>

@@ -1,8 +1,9 @@
 import { momentumModel } from "../utils/momentumModel.js"
 import { divideAndConquer } from "../algorithms/divideAndConquer.js"
+import { memorization } from "../algorithms/memorization.js"
 
 
-function analyzeMatch(events, homeTeamId, awayTeamId, lambda) {
+function analyzeMatch(events, homeTeamId, awayTeamId, lambda, algorithm) {
 
     const homeTeamMetrics = momentumModel.calculateMatchMetrics(events, homeTeamId)
     const awayTeamMetrics = momentumModel.calculateMatchMetrics(events, awayTeamId)
@@ -16,9 +17,15 @@ function analyzeMatch(events, homeTeamId, awayTeamId, lambda) {
         return []
     }
 
-    const algorithmResult = divideAndConquer.buildMomentumSegment(homeAdvantage, 0, homeAdvantage.length-1, lambda)
 
-    return algorithmResult
+    if(algorithm==="divide"){
+        return divideAndConquer.buildMomentumSegment(homeAdvantage, 0, homeAdvantage.length-1, lambda)
+    }else if(algorithm==="memorization"){
+        return memorization.buildMomentum(homeAdvantage, lambda)
+    }else{
+        return []
+    }
+
 }
 
 export const momentumAnalysisService = {
