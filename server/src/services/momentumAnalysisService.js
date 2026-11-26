@@ -1,6 +1,7 @@
 import { momentumModel } from "../utils/momentumModel.js"
 import { divideAndConquer } from "../algorithms/divideAndConquer.js"
 import { memorization } from "../algorithms/memorization.js"
+import { tabulation } from "../algorithms/tabulation.js"
 
 
 function analyzeMatch(events, homeTeamId, awayTeamId, lambda, algorithm) {
@@ -22,6 +23,8 @@ function analyzeMatch(events, homeTeamId, awayTeamId, lambda, algorithm) {
         return divideAndConquer.buildMomentumSegment(homeAdvantage, 0, homeAdvantage.length-1, lambda)
     }else if(algorithm==="memorization"){
         return memorization.buildMomentum(homeAdvantage, lambda)
+    }else if(algorithm==="tabulation"){
+        return tabulation.buildMomentum(homeAdvantage, lambda)
     }else{
         return []
     }

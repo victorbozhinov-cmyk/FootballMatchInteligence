@@ -161,6 +161,34 @@ app.get("/api/memorization", async(req, res)=>{
     }
 })
 
+app.get("/api/tabulation", async(req, res)=>{
+    try{
+        const competitionId = Number(req.query.competitionId)
+        const seasonId = Number(req.query.seasonId)
+        const matchId = Number(req.query.matchId)
+
+        const match = await statsbombService.getMatch(competitionId, seasonId, matchId)
+        const events = await statsbombService.getMatchEvents(matchId)
+
+        const homeTeamId = match.home_team.home_team_id
+        const awayTeamId = match.away_team.away_team_id
+
+        const graphicResults = momentumAnalysisService.analyzeMatch(
+            events,
+            homeTeamId,
+            awayTeamId,
+            0.5,
+            "tabulation")
+
+        res.json(graphicResults)
+    }catch(error){
+        console.error(error)
+        res.status(500).json({
+            error: "Failed to analyze the match using algorithm Tabulation!"
+        })
+    }
+})
+
 
 
 app.listen(3000, () => {

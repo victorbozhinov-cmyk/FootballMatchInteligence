@@ -10,7 +10,8 @@ const endpoints = {
     loadMatchEvents: `${BASE_URL}/analyze`,
     loadMatch: `${BASE_URL}/match`,
     loadDivideAndConquer: `${BASE_URL}/divideAndConquer`,
-    loadMemorization: `${BASE_URL}/memorization`
+    loadMemorization: `${BASE_URL}/memorization`,
+    loadTabulation: `${BASE_URL}/tabulation`
 }
 
 async function loadCompetitions() {
@@ -77,6 +78,15 @@ async function loadMemorization(competitionId, seasonId, matchId){
     return result
 }
 
+async function loadTabulation(competitionId, seasonId, matchId){
+
+    const result  = await api.get(
+        `${endpoints.loadTabulation}?competitionId=${encodeURIComponent(competitionId)}&seasonId=${encodeURIComponent(seasonId)}&matchId=${encodeURIComponent(matchId)}`
+    )
+
+    return result
+}
+
 export const footballInteligenceServices = {
     loadCompetitions,
     loadSeasons,
@@ -85,5 +95,6 @@ export const footballInteligenceServices = {
     loadMatchEvents,
     loadMatch,
     loadDivideAndConquer,
-    loadMemorization
+    loadMemorization,
+    loadTabulation
 }
