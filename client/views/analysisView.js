@@ -284,7 +284,7 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
             display: true,
             text: "Minutes",
             align: "start",
-            color: "black",
+            color: "#cbd5e1",
             font: {
               size: 16,
               weight: "bold",

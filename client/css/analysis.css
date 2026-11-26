@@ -1,0 +1,325 @@
+.analysis-view {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 25px;
+    color: #ffffff;
+}
+
+/* Analysis Header */
+
+.analysis-header {
+    margin-bottom: 30px;
+}
+
+.analysis-header h1 {
+    text-align: center;
+    font-size: 36px;
+    margin: 15px 0 35px;
+}
+
+.analysis-header .back-btn {
+    background-color: #1c293b;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.analysis-header .back-btn:hover {
+    background-color: #26364c;
+    border-color: #38bdf8;
+    transform: translateX(-3px);
+}
+
+/* Match Overview */
+
+.match-overview {
+    background-color: #1c293b;
+    border: 1px solid #344256;
+    border-radius: 16px;
+    padding: 35px;
+    margin-bottom: 25px;
+}
+
+.match-scoreboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    padding: 15px 0 30px;
+    border-bottom: 1px solid #344256;
+}
+
+.match-scoreboard .home-team,
+.match-scoreboard .away-team {
+    font-size: 28px;
+    margin: 0;
+    overflow-wrap: break-word;
+}
+
+.final-score {
+    font-size: 42px;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: 3px;
+}
+
+/* Goals */
+
+.match-goals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 25px;
+}
+
+.home-goals,
+.away-goals {
+    text-align: center;
+}
+
+.match-goals h3 {
+    color: #94a3b8;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.match-goals ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.match-goals li {
+    font-size: 15px;
+    margin: 10px 0;
+    color: #e2e8f0;
+}
+
+/* Momentum Section */
+
+.momentum-section {
+    background-color: #1c293b;
+    border: 1px solid #344256;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.analysis-view .section-title {
+    text-align: center;
+    font-size: 26px;
+    margin: 0 0 30px;
+}
+
+/* Analysis Controls */
+
+.analysis-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.analysis-controls label {
+    font-size: 15px;
+    font-weight: bold;
+    color: #cbd5e1;
+}
+
+/* Algorithm Select */
+
+#algorithm {
+    appearance: none;
+    background-color: #0f172a;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 12px 40px 12px 16px;
+    font-size: 15px;
+    min-width: 220px;
+    cursor: pointer;
+    outline: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+
+    transition: border-color 0.2s;
+}
+
+#algorithm:hover,
+#algorithm:focus {
+    border-color: #38bdf8;
+}
+
+/* Start Analysis Button */
+
+#start-analysis {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 25px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+#start-analysis:hover {
+    background-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+}
+
+#start-analysis:active {
+    transform: translateY(0);
+}
+
+/* Momentum Chart */
+
+#momentum-chart {
+    position: relative;
+    background-color: #121b29;
+    border: 1px solid #344256;
+    border-radius: 12px;
+    padding: 65px 20px;
+    overflow: hidden;
+}
+
+#momentum-canvas {
+    display: block;
+    width: 100%;
+}
+
+/* Team Labels */
+
+.momentum-home-label,
+.momentum-away-label {
+    position: absolute;
+    left: 25px;
+    right: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.momentum-home-label {
+    top: 20px;
+    color: #38bdf8;
+}
+
+.momentum-away-label {
+    bottom: 20px;
+    color: #f87171;
+}
+
+/* Momentum Legend */
+
+#momentum-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    margin-top: 25px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #cbd5e1;
+}
+
+#momentum-legend[hidden] {
+    display: none;
+}
+
+#home-legend-color,
+#away-legend-color {
+    font-size: 20px;
+    margin-right: 5px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+    .analysis-view {
+        padding: 20px 15px;
+    }
+
+    .analysis-header h1 {
+        font-size: 28px;
+    }
+
+    .match-overview,
+    .momentum-section {
+        padding: 20px 15px;
+    }
+
+    .match-scoreboard {
+        grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .match-scoreboard .home-team,
+    .match-scoreboard .away-team {
+        font-size: 18px;
+    }
+
+    .final-score {
+        font-size: 26px;
+        letter-spacing: 0;
+    }
+
+    .match-goals {
+        gap: 15px;
+    }
+
+    .match-goals li {
+        font-size: 13px;
+    }
+
+    .analysis-view .section-title {
+        font-size: 22px;
+    }
+
+    .analysis-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #algorithm,
+    #start-analysis {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    #momentum-chart {
+        padding: 50px 10px;
+    }
+
+    .momentum-home-label,
+    .momentum-away-label {
+        font-size: 12px;
+        left: 15px;
+        right: 15px;
+    }
+
+    #momentum-legend {
+        gap: 15px;
+        font-size: 12px;
+        flex-wrap: wrap;
+    }
+}
