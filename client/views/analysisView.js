@@ -15,11 +15,11 @@ export async function showAnalysisView(ctx) {
     competitionId,
     seasonId,
     matchId,
-  );
-  const homeTeamId = match.home_team.home_team_id
-  const awayTeamId = match.away_team.away_team_id
-  const homeTeamName = match.home_team.home_team_name
-  const awayTeamName = match.away_team.away_team_name
+  )
+  const homeTeamId = match.home_team.home_team_id;
+  const awayTeamId = match.away_team.away_team_id;
+  const homeTeamName = match.home_team.home_team_name;
+  const awayTeamName = match.away_team.away_team_name;
 
   const goals = matchEvents.filter(
     (e) =>
@@ -39,127 +39,167 @@ export async function showAnalysisView(ctx) {
       (g.type.name === "Own Goal Against" && g.team.id === homeTeamId),
   );
 
-  const homeView = document.getElementById("home-view");
-  const dynamicView = document.getElementById("dynamic-view");
+  const homeView = document.getElementById("home-view")
+  const dynamicView = document.getElementById("dynamic-view")
 
-  homeView.hidden = true;
+  homeView.hidden = true
 
   const template = lib.html`
-  <div class="analysis-view">
-    <header class="analysis-header">
-      <button type="button" class="back-btn">← Back to Matches</button>
+    <div class="analysis-view">
+      <header class="analysis-header">
+        <button type="button" class="back-btn">← Back to Matches</button>
 
-      <h1>Match Analysis</h1>
-    </header>
+        <h1>Match Analysis</h1>
+      </header>
 
-    <section class="match-overview">
-      <div class="match-scoreboard">
-        <h2 class="home-team">${homeTeamName}</h2>
+      <section class="match-overview">
+        <div class="match-scoreboard">
+          <h2 class="home-team">${homeTeamName}</h2>
 
-        <h2 class="final-score">${match.home_score} : ${match.away_score}</h2>
+          <h2 class="final-score">${match.home_score} : ${match.away_score}</h2>
 
-        <h2 class="away-team">${awayTeamName}</h2>
-      </div>
-
-      <div class="match-goals">
-        <div class="home-goals">
-          <h3>Home Goals</h3>
-          <ul>
-            ${homeTeamGoals.map(
-              (g) => lib.html` <li>
-                ${g.player?.name ?? "Unknown"} - ${g.minute}'
-              </li>`,
-            )}
-          </ul>
+          <h2 class="away-team">${awayTeamName}</h2>
         </div>
 
-        <div class="away-goals">
-          <h3>Away Goals</h3>
-          <ul>
-            ${awayTeamGoals.map(
-              (g) => lib.html` <li>
-                ${g.player?.name ?? "Unknown"} - ${g.minute}'
-              </li>`,
-            )}
-          </ul>
+        <div class="match-goals">
+          <div class="home-goals">
+            <h3>Home Goals</h3>
+            <ul>
+              ${homeTeamGoals.map(
+                (g) => lib.html` <li>
+                  ${g.player?.name ?? "Unknown"} - ${g.minute}'
+                </li>`,
+              )}
+            </ul>
+          </div>
+
+          <div class="away-goals">
+            <h3>Away Goals</h3>
+            <ul>
+              ${awayTeamGoals.map(
+                (g) => lib.html` <li>
+                  ${g.player?.name ?? "Unknown"} - ${g.minute}'
+                </li>`,
+              )}
+            </ul>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-
-        <section class="momentum-section">
-
+      <section class="momentum-section">
         <h2 class="section-title">Match Momentum</h2>
 
         <div class="analysis-controls">
+          <label for="algorithm">Choose Algorithm:</label>
 
-    <label for="algorithm">Choose Algorithm:</label>
+          <select id="algorithm">
+            <option value="divide">Divide & Conquer (Fastest)</option>
+            <option value="memorization">DP - Memoization (Recursive Optimization)</option>
+            <option value="tabulation">DP - Tabulation (Iterative Optimization)</option>
+          </select>
 
-    <select id="algorithm">
-      <option value="divide">Divide & Conquer</option>
-      <option value="memorization">DP - Memoization</option>
-      <option value="tabulation">DP - Tabulation</option>
-    </select>
+          <button
+            @click="${async () => {
+              const algorithm = document.getElementById("algorithm").value
+              let analysisResult = null
 
-    <button
-      @click="${async () => {
-        const algorithm = document.getElementById("algorithm").value;
-        let momentumValues = [];
+              if (algorithm === "divide") {
+                analysisResult =
+                  await footballInteligenceServices.loadDivideAndConquer(
+                    competitionId,
+                    seasonId,
+                    matchId,
+                  );
+              } else if (algorithm === "memorization") {
+                analysisResult =
+                  await footballInteligenceServices.loadMemorization(
+                    competitionId,
+                    seasonId,
+                    matchId,
+                  );
+              } else if (algorithm === "tabulation") {
+                analysisResult =
+                  await footballInteligenceServices.loadTabulation(
+                    competitionId,
+                    seasonId,
+                    matchId,
+                  );
+              }
 
-        if (algorithm === "divide") {
-          momentumValues =
-            await footballInteligenceServices.loadDivideAndConquer(
-              competitionId,
-              seasonId,
-              matchId,
-            )
-        } else if (algorithm === "memorization") {
-          momentumValues = await footballInteligenceServices.loadMemorization(
-            competitionId,
-            seasonId,
-            matchId,
-          )
-        } else if (algorithm === "tabulation") {
-          momentumValues = await footballInteligenceServices.loadTabulation(
-            competitionId,
-            seasonId,
-            matchId,
-          )
-        }
+              if (
+                !analysisResult ||
+                analysisResult.momentumValues.length === 0
+              ) {
+                return;
+              }
 
-        if (momentumValues.length === 0) {
-          return
-        }
+              const momentumValues = analysisResult.momentumValues
 
-        renderMomentumChart(momentumValues, homeTeamName, awayTeamName);
-      }}"
-      id="start-analysis"
-      type="button"
-    >
-      ▶ Start Analysis
-    </button>
-    </div>
-    
+              renderMomentumChart(momentumValues, homeTeamName, awayTeamName)
+              renderAlgorithmPerformance(analysisResult)
+            }}"
+            id="start-analysis"
+            type="button"
+          >
+            ▶ Start Analysis
+          </button>
+        </div>
 
-    <div id="momentum-chart">
-      <canvas id="momentum-canvas"></canvas>
+        <div id="momentum-chart">
+          <canvas id="momentum-canvas"></canvas>
 
-      <div class="momentum-home-label" hidden>${homeTeamName}</div>
-      <div class="momentum-away-label" hidden>${awayTeamName}</div>
-    </div>
+          <div class="momentum-home-label" hidden>${homeTeamName}</div>
+          <div class="momentum-away-label" hidden>${awayTeamName}</div>
+        </div>
 
-    <div id="momentum-legend" hidden>
-      <span>
-        <span id="home-legend-color">●</span>
-        ${homeTeamName} (Home)
-      </span>
+        <div id="momentum-legend" hidden>
+          <span>
+            <span id="home-legend-color">●</span>
+            ${homeTeamName} (Home)
+          </span>
 
-      <span>
-        <span id="away-legend-color">●</span>
-        ${awayTeamName} (Away)
-      </span>
-    </div>
-    </section>
+          <span>
+            <span id="away-legend-color">●</span>
+            ${awayTeamName} (Away)
+          </span>
+        </div>
+      </section>
+
+      <section id="algorithm-performance" hidden>
+        <h2>Algorithm Performance</h2>
+
+        <div class="performance-grid">
+          <div class="performance-item">
+            <span>Algorithm</span>
+            <strong id="performance-algorithm"></strong>
+          </div>
+
+          <div class="performance-item">
+            <span>Execution Time</span>
+            <strong id="performance-time"></strong>
+          </div>
+
+          <div class="performance-item">
+            <span>Total Cost</span>
+            <strong id="performance-cost"></strong>
+          </div>
+
+          <div class="performance-item">
+            <span>Time Complexity</span>
+            <strong id="performance-time-complexity"></strong>
+          </div>
+
+          <div class="performance-item">
+            <span>Space Complexity</span>
+            <strong id="performance-space-complexity"></strong>
+          </div>
+
+          <div class="performance-item">
+            <span>Output Data Points</span>
+            <strong id="performance-data-points"></strong>
+          </div>
+        </div>
+      </section>
     </div>
   `;
 
@@ -170,8 +210,8 @@ let momentumAnimationInterval = null;
 
 function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
   if (momentumAnimationInterval !== null) {
-    clearInterval(momentumAnimationInterval)
-    momentumAnimationInterval = null
+    clearInterval(momentumAnimationInterval);
+    momentumAnimationInterval = null;
   }
 
   const animatedValues = [];
@@ -186,31 +226,31 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
   document.getElementById("home-legend-color").style.color = "blue"
   document.getElementById("away-legend-color").style.color = "red"
 
-  document.getElementById("momentum-legend").hidden = false
+  document.getElementById("momentum-legend").hidden = false;
 
   const homeLabel = document.querySelector(".momentum-home-label")
   const awayLabel = document.querySelector(".momentum-away-label")
 
-  homeLabel.hidden = false
-  awayLabel.hidden = false
+  homeLabel.hidden = false;
+  awayLabel.hidden = false;
 
-  const existingChart = Chart.getChart(canvas)
+  const existingChart = Chart.getChart(canvas);
 
   if (existingChart) {
     existingChart.data.labels = momentumValues.map((value, index) => index)
     existingChart.data.datasets[0].data = animatedValues
-    existingChart.update("none")
+    existingChart.update("none");
 
     momentumAnimationInterval = setInterval(() => {
       animatedValues.push(momentumValues[currentMinute])
 
-      const chart = Chart.getChart(canvas)
-      chart.update("none")
+      const chart = Chart.getChart(canvas);
+      chart.update("none");
 
-      currentMinute++
+      currentMinute++;
 
       if (currentMinute >= momentumValues.length) {
-        clearInterval(momentumAnimationInterval)
+        clearInterval(momentumAnimationInterval);
         momentumAnimationInterval = null
       }
     }, 100)
@@ -256,10 +296,10 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
               Math.min(1, (zeroY - chartArea.top) / chartArea.height),
             );
 
-            gradient.addColorStop(0, "blue");
-            gradient.addColorStop(zeroPosition, "blue");
-            gradient.addColorStop(zeroPosition, "red");
-            gradient.addColorStop(1, "red");
+            gradient.addColorStop(0, "blue")
+            gradient.addColorStop(zeroPosition, "blue")
+            gradient.addColorStop(zeroPosition, "red")
+            gradient.addColorStop(1, "red")
 
             return gradient;
           },
@@ -328,4 +368,47 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
       momentumAnimationInterval = null
     }
   }, 100)
+}
+
+function renderAlgorithmPerformance(analysisResult) {
+  document.getElementById("algorithm-performance").hidden = false;
+
+  document.getElementById("performance-time").textContent =
+    analysisResult.executionTime.toFixed(4) + " ms"
+
+  document.getElementById("performance-cost").textContent =
+    analysisResult.totalCost.toFixed(6)
+
+  document.getElementById("performance-data-points").textContent =
+    analysisResult.dataPoints
+
+  if(analysisResult.algorithm === "divide"){
+
+    document.getElementById("performance-algorithm").textContent =
+        "Divide & Conquer"
+
+    document.getElementById("performance-time-complexity").textContent =
+        "O(n log n)"
+
+    document.getElementById("performance-space-complexity").textContent =
+        "O(n)"
+} else if (analysisResult.algorithm === "memorization") {
+    document.getElementById("performance-algorithm").textContent =
+      "DP - Memoization"
+
+    document.getElementById("performance-time-complexity").textContent =
+      "O(n × k²)"
+
+    document.getElementById("performance-space-complexity").textContent =
+      "O(n × k)"
+  } else if (analysisResult.algorithm === "tabulation") {
+    document.getElementById("performance-algorithm").textContent =
+      "DP - Tabulation"
+
+    document.getElementById("performance-time-complexity").textContent =
+      "O(n × k²)"
+
+    document.getElementById("performance-space-complexity").textContent =
+      "O(n × k)"
+  }
 }
