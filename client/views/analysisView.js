@@ -208,21 +208,22 @@ export async function showAnalysisView(ctx) {
         </div>
       </section>
     </div>
-  `;
+  `
 
-  lib.render(template, dynamicView);
+  lib.render(template, dynamicView)
+  window.scrollTo(0, 0)
 }
 
-let momentumAnimationInterval = null;
+let momentumAnimationInterval = null
 
 function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
   if (momentumAnimationInterval !== null) {
-    clearInterval(momentumAnimationInterval);
-    momentumAnimationInterval = null;
+    clearInterval(momentumAnimationInterval)
+    momentumAnimationInterval = null
   }
 
-  const animatedValues = [];
-  let currentMinute = 0;
+  const animatedValues = []
+  let currentMinute = 0
 
   const canvas = document.getElementById("momentum-canvas")
 

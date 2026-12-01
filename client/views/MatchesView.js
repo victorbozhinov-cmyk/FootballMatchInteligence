@@ -78,5 +78,5 @@ export async function showMatchesView(ctx){
         </main>`
 
     lib.render(template, dynamicView)
-    
+    window.scrollTo(0, 0)
 }
