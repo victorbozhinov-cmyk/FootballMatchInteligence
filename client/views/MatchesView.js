@@ -45,7 +45,7 @@ export async function showMatchesView(ctx){
 
             <p>Match Date: ${match.match_date}</p>
 
-            <button class="analyze-btn" type="button" @click=${() => lib.page(`/analysis?competitionId=${competitionId}&seasonId=${seasonId}&matchId=${match.match_id}`)}>
+            <button class="analyze-btn" type="button" @click=${() => lib.page(`/analysis?competitionId=${competitionId}&seasonId=${seasonId}&matchId=${match.match_id}&clubId=${clubId}`)}>
                 Analyze
             </button>
 
@@ -55,7 +55,13 @@ export async function showMatchesView(ctx){
 
     let matchesList = []
     if(matches){
-        matchesList = matches.map(match=>temp(match))
+        matchesList = matches
+        .sort((a,b)=>{
+            const date1 = new Date(a.match_date)
+            const date2 = new Date(b.match_date)
+            return date2-date1
+        })
+        .map(match=>temp(match))
     }
 
     homeView.hidden = true

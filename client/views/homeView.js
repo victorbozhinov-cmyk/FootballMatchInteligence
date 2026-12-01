@@ -26,7 +26,9 @@ async function populateCompetitions(){
 
     const temp = ([id, name])=> lib.html `<option value="${id}">${name}</option>`
 
-    const competitionsNames = uniqueCompetitions.map(competition=>temp(competition))
+    const competitionsNames = uniqueCompetitions.
+    sort((a,b)=>a[1].localeCompare(b[1]))
+    .map(competition=>temp(competition))
 
 
 
@@ -78,7 +80,9 @@ async function onChosenSeason(e){
    
     const temp = ([id, name])=> lib.html `<option value="${id}">${name}</option>`
 
-    const clubNames = clubs.map(club=>temp(club))
+    const clubNames = clubs
+    .sort((a,b)=>a[1].localeCompare(b[1]))
+    .map(club=>temp(club))
 
     lib.render(clubNames, clubsList)
     clubsList.value = ""

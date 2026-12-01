@@ -9,6 +9,7 @@ export async function showAnalysisView(ctx) {
   const matchId = params.get("matchId")
   const competitionId = params.get("competitionId")
   const seasonId = params.get("seasonId")
+  const clubId = params.get("clubId")
   const matchEvents =
     await footballInteligenceServices.loadMatchEvents(matchId)
   const match = await footballInteligenceServices.loadMatch(
@@ -47,7 +48,13 @@ export async function showAnalysisView(ctx) {
   const template = lib.html`
     <div class="analysis-view">
       <header class="analysis-header">
-        <button type="button" class="back-btn">← Back to Matches</button>
+        <button type="button" class="back-btn"
+        @click=${()=>{clearInterval(momentumAnimationInterval)
+          momentumAnimationInterval = null
+          lib.page(`/matches?competitionId=${competitionId}&seasonId=${seasonId}&clubId=${clubId}`)
+        }}>
+        
+        ← Back to Matches</button>
 
         <h1>Match Analysis</h1>
       </header>
@@ -231,8 +238,8 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
   const homeLabel = document.querySelector(".momentum-home-label")
   const awayLabel = document.querySelector(".momentum-away-label")
 
-  homeLabel.hidden = false;
-  awayLabel.hidden = false;
+  homeLabel.hidden = false
+  awayLabel.hidden = false
 
   const existingChart = Chart.getChart(canvas);
 
@@ -329,6 +336,14 @@ function renderMomentumChart(momentumValues, homeTeamName, awayTeamName) {
               size: 16,
               weight: "bold",
             },
+          },
+
+          ticks: {
+            minRotation: 0,
+            maxRotation: 0,
+            color: "#94a3b8",
+            autoSkip: false,
+            callback: (value) => value % 3 === 0 ? value : ""
           },
 
           grid: {
